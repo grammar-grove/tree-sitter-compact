@@ -4,37 +4,25 @@
     {
       "name": "compact",
       "camelcase": "Compact",
-      "title": "Compact",
       "scope": "source.compact",
-      "file-types": [
-        "compact"
-      ],
+      "path": ".",
+      "file-types": ["compact"],
       "injection-regex": "^compact$",
-      "class-name": "TreeSitterCompact"
+      "highlights": "queries/highlights.scm"
     }
   ],
   "metadata": {
     "version": "0.1.0",
-    "license": "Apache",
-    "description": "A zero-knowledge smart contract programming language",
+    "license": "Apache-2.0 AND MIT",
+    "description": "Compact grammar for tree-sitter",
     "authors": [
       {
         "name": "Lucas Rosa",
-        "email": "lucas.rosa@shielded.io",
-        "url": "https://rvcas.dev/"
+        "email": "lucas.rosa@shielded.io"
       }
     ],
     "links": {
-      "repository": "https://github.com/midnightntwrk/compact-tree-sitter"
+      "repository": "https://github.com/grammar-grove/tree-sitter-compact"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true,
-    "zig": false
   }
 }

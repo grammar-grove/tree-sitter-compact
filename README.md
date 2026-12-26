@@ -1,118 +1,44 @@
 # tree-sitter-compact
 
-A [tree-sitter](https://tree-sitter.github.io/) grammar for the [Compact programming language](https://docs.midnight.network/develop/reference/compact/lang-ref), a zero-knowledge smart contract language for the [Midnight](https://midnight.network/) blockchain.
+[![CI](https://github.com/grammar-grove/tree-sitter-compact/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-compact/actions/workflows/ci.yml)
 
-Based on the [formal grammar](https://docs.midnight.network/develop/reference/compact/compact-grammar). Targets **Compact v0.30.0**.
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Compact, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-## Editor integration
+## Origin
 
-### Neovim
+Forked from [midnightntwrk/compact-tree-sitter](https://github.com/midnightntwrk/compact-tree-sitter) (archived) and
+detached from its fork network, with its open pull request 34 (Compact 0.30.0) merged. The
+[polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-Add the parser to your [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter) config:
+## Use
 
-```lua
-local parser_config = require("nvim-treesitter.parsers").get_parser_configs()
-parser_config.compact = {
-  install_info = {
-    url = "https://github.com/midnightntwrk/compact-tree-sitter",
-    files = { "src/parser.c" },
-    branch = "main",
-  },
-  filetype = "compact",
-}
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Known limitations
+
+- The grammar follows Compact 0.30. External circuit declarations (`circuit f(): Field;` at the top level) and the
+  statement form of `assert`, both removed in 0.28, are errors.
+- A comma sequence of exactly two expressions, such as `a, b;`, is an error.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-Then run `:TSInstall compact`.
-
-Copy `queries/highlights.scm` to your Neovim runtime queries directory for syntax highlighting.
-
-### Helix / Zed
-
-Both editors support tree-sitter grammars natively. Point the grammar source to this repository in the editor's `languages.toml` or equivalent config.
-
-## Usage
-
-### Node.js
-
-```javascript
-const Parser = require("tree-sitter");
-const Compact = require("tree-sitter-compact");
-
-const parser = new Parser();
-parser.setLanguage(Compact);
-
-const tree = parser.parse('ledger balance: Field;');
-console.log(tree.rootNode.toString());
-// (source_file (ldecl (id) (type)))
-```
-
-### Rust
-
-```rust
-use tree_sitter::Parser;
-
-let mut parser = Parser::new();
-parser
-    .set_language(&tree_sitter_compact::LANGUAGE.into())
-    .expect("failed to load Compact grammar");
-
-let tree = parser
-    .parse("ledger balance: Field;", None)
-    .expect("failed to parse");
-println!("{}", tree.root_node().to_sexp());
-```
-
-## Installation
-
-```bash
-# Node.js
-npm install @midnight-ntwrk/compact-tree-sitter
-
-# Rust (add to Cargo.toml)
-# tree-sitter-compact = { git = "https://github.com/midnightntwrk/compact-tree-sitter" }
-```
-
-Bindings are also available for C, Go, Python, and Swift under `bindings/`.
-
-## Development
-
-Requires [tree-sitter-cli](https://tree-sitter.github.io/tree-sitter/creating-parsers/tool-overview.html).
-
-```bash
-npm install              # install dependencies
-npm run generate         # regenerate parser from grammar.js
-npm test                 # run corpus tests (159 tests)
-npm run parse -- file.compact  # parse a file and print the AST
-npm start                # open interactive playground
-cargo test               # run Rust binding tests
-```
-
-## Project structure
-
-```
-grammar.js               # grammar definition (source of truth)
-queries/highlights.scm   # syntax highlighting queries
-src/parser.c             # generated parser (do not edit)
-src/grammar.json         # generated grammar JSON (do not edit)
-src/node-types.json      # generated node types (do not edit)
-test/corpus/             # tree-sitter corpus tests
-bindings/                # language bindings (C, Go, Node, Python, Rust, Swift)
-```
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-### DCO Sign-Off
-
-This project uses a [Developer Certificate of Origin](https://developercertificate.org/) (DCO) instead of a CLA. All commits must include a `Signed-off-by` trailer certifying that you have the right to submit the contribution under the project's license:
-
-```
-Signed-off-by: Your Name <your.email@example.com>
-```
-
-Use `git commit -s` to add this automatically.
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
 ## License
 
-[Apache-2.0](LICENSE)
+[MIT](LICENSE) for the changes made in Grammar Grove. The upstream grammar and queries, Copyright (C) Midnight
+Foundation, are under [Apache-2.0](LICENSE-Apache-2.0).

@@ -46,10 +46,7 @@ module.exports = grammar({
     source_file: ($) => repeat($._pelt),
 
     // Comment rule
-    comment: ($) => token(choice(
-      seq("//", /[^\n]*/),
-      seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"),
-    )),
+    comment: ($) => token(choice(seq("//", /[^\n]*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"))),
 
     // Program-element (pelt)
     //
@@ -86,32 +83,19 @@ module.exports = grammar({
     // Pragma rules
     //
     // pragma →	pragma id version-expr ;
-    pragma: ($) => seq(
-      "pragma",
-      field("id", $.id),
-      $._version_expr,
-      ";"
-    ),
+    pragma: ($) => seq("pragma", field("id", $.id), $._version_expr, ";"),
 
     // Version-expression (version-expr)
     //
     // version-expr →	version-expr || version-expr0
     //  	          →	version-expr0
-    _version_expr: ($) =>
-      prec.left(
-        1,
-        choice(seq($._version_expr, $.or, $._version_expr0), $._version_expr0),
-      ),
+    _version_expr: ($) => prec.left(1, choice(seq($._version_expr, $.or, $._version_expr0), $._version_expr0)),
 
     // Version-expression0 (version-expr0)
     //
     // version-expr0 → version-expr0 && version-term
     //  	           → version-term
-    _version_expr0: ($) =>
-      prec.left(
-        2,
-        choice(seq($._version_expr0, $.and, $._version_term), $._version_term),
-      ),
+    _version_expr0: ($) => prec.left(2, choice(seq($._version_expr0, $.and, $._version_term), $._version_term)),
 
     // Version-Term (version-term)
     //
@@ -135,14 +119,7 @@ module.exports = grammar({
     //  	          →	version
     _version_atom: ($) => choice($.nat, $.version),
 
-    _version_op: ($) =>
-      choice(
-        $.not,
-        $.greater_than,
-        $.less_than,
-        $.greater_than_or_equal,
-        $.less_than_or_equal,
-      ),
+    _version_op: ($) => choice($.not, $.greater_than, $.less_than, $.greater_than_or_equal, $.less_than_or_equal),
 
     // Include (incld)
     //
@@ -184,7 +161,7 @@ module.exports = grammar({
         field("id", $.import_name),
         optional(field("gargs", $.gargs)),
         optional(field("prefix", $.prefix)),
-        ";"
+        ";",
       ),
 
     // Import-selection (import-selection)
@@ -196,10 +173,7 @@ module.exports = grammar({
     //
     // import-element → id
     //                → id as id
-    import_element: ($) => choice(
-      field("id", $.id),
-      seq(field("id", $.id), "as", field("alias", $.id))
-    ),
+    import_element: ($) => choice(field("id", $.id), seq(field("id", $.id), "as", field("alias", $.id))),
 
     // Import-name (import-name)
     //
@@ -305,15 +279,17 @@ module.exports = grammar({
       ),
 
     // { ecdecl-circuit ; … ; ecdecl-circuit ;^opt }
-    _ecdecl_body_semicolon: ($) => seq("{",
-      field("contract_circuit", $.ecdecl_circuit),
-      repeat(seq(";", field("contract_circuit", $.ecdecl_circuit))),
-      optional(";"), "}"),
+    _ecdecl_body_semicolon: ($) =>
+      seq(
+        "{",
+        field("contract_circuit", $.ecdecl_circuit),
+        repeat(seq(";", field("contract_circuit", $.ecdecl_circuit))),
+        optional(";"),
+        "}",
+      ),
 
     // { ecdecl-circuit , … , ecdecl-circuit ,^opt }
-    _ecdecl_body_comma: ($) => prec(1, seq("{",
-      commaSep1(field("contract_circuit", $.ecdecl_circuit)),
-      "}")),
+    _ecdecl_body_comma: ($) => prec(1, seq("{", commaSep1(field("contract_circuit", $.ecdecl_circuit)), "}")),
 
     // External-contract-circuit (ecdecl-circuit)
     //
@@ -349,8 +325,7 @@ module.exports = grammar({
       seq("{", field("arg", $.arg), repeat(seq(";", field("arg", $.arg))), optional(";"), "}"),
 
     // { arg , … , arg ,^opt }
-    _struct_body_comma: ($) =>
-      prec(1, seq("{", commaSep1(field("arg", $.arg)), "}")),
+    _struct_body_comma: ($) => prec(1, seq("{", commaSep1(field("arg", $.arg)), "}")),
 
     // Enum-definition (enumdef)
     //
@@ -370,16 +345,17 @@ module.exports = grammar({
     // Type-alias-declaration (type_alias_declaration)
     //
     // type_alias_declaration → export^opt new^opt type type-name gparams^opt = type ;
-    type_alias_declaration: ($) => seq(
-      optional(field("export", $.export)),
-      optional(field("nominal", "new")),
-      "type",
-      field("name", $.type_name),
-      optional(field("gparams", $.gparams)),
-      "=",
-      field("type", $.type),
-      ";",
-    ),
+    type_alias_declaration: ($) =>
+      seq(
+        optional(field("export", $.export)),
+        optional(field("nominal", "new")),
+        "type",
+        field("name", $.type_name),
+        optional(field("gparams", $.gparams)),
+        "=",
+        field("type", $.type),
+        ";",
+      ),
 
     // Type-name (type-name)
     type_name: ($) => /[$a-zA-Z_][$a-zA-Z0-9_]*/,
@@ -456,33 +432,35 @@ module.exports = grammar({
     //      → const cbinding , … , cbinding ;
     //      → block
     stmt: ($) =>
-      prec.right(
-        choice(
-          $.expression_sequence_stmt,
-          $.return_stmt,
-          $.if_stmt,
-          $.for_stmt,
-          $.const_stmt,
-          $.block,
-        ),
-      ),
+      prec.right(choice($.expression_sequence_stmt, $.return_stmt, $.if_stmt, $.for_stmt, $.const_stmt, $.block)),
 
     return_stmt: ($) => seq("return", optional(field("value", $.expr_seq)), ";"),
-    if_stmt: ($) => prec.right(seq("if", "(", field("condition", $.expr_seq), ")", field("then_branch", $.stmt), optional(seq("else", field("else_branch", $.stmt))))),
-    for_stmt: ($) => seq("for", "(", "const", field("counter", $.id), "of",
-      choice(
-        seq(field("range_start", $.tsize), "..", field("range_end", $.tsize)),
-        field("limit", $.expr_seq),
+    if_stmt: ($) =>
+      prec.right(
+        seq(
+          "if",
+          "(",
+          field("condition", $.expr_seq),
+          ")",
+          field("then_branch", $.stmt),
+          optional(seq("else", field("else_branch", $.stmt))),
+        ),
       ),
-      ")", field("body", $.stmt)),
+    for_stmt: ($) =>
+      seq(
+        "for",
+        "(",
+        "const",
+        field("counter", $.id),
+        "of",
+        choice(seq(field("range_start", $.tsize), "..", field("range_end", $.tsize)), field("limit", $.expr_seq)),
+        ")",
+        field("body", $.stmt),
+      ),
     expression_sequence_stmt: ($) => seq($.expr_seq, ";"),
     const_stmt: ($) => seq("const", commaSep1($.cbinding), ";"),
-    cbinding: ($) => seq(
-      field("pattern", $.pattern),
-      optional(seq(":", field("type", $.type))),
-      "=",
-      field("value", $.expr)
-    ),
+    cbinding: ($) =>
+      seq(field("pattern", $.pattern), optional(seq(":", field("type", $.type))), "=", field("value", $.expr)),
 
     // Pattern (pattern)
     //
@@ -513,7 +491,10 @@ module.exports = grammar({
     // expr-seq → expr
     //         → expr , …¹ , expr , expr
     expr_seq: ($) =>
-      choice(field("expr", $.expr), seq(field("expr", $.expr), repeat1(seq(",", field("expr", $.expr))), ",", field("expr", $.expr))),
+      choice(
+        field("expr", $.expr),
+        seq(field("expr", $.expr), repeat1(seq(",", field("expr", $.expr))), ",", field("expr", $.expr)),
+      ),
 
     // Expression (expr)
     //
@@ -521,19 +502,10 @@ module.exports = grammar({
     //      → assign_expr
     //      → expr0
     conditional_expr: ($) =>
-      seq(
-        field("condition", $._expr0),
-        "?",
-        field("then_branch", $.expr),
-        ":",
-        field("else_branch", $.expr)
-      ),
+      seq(field("condition", $._expr0), "?", field("then_branch", $.expr), ":", field("else_branch", $.expr)),
 
-    assign_expr: ($) => prec.right(seq(
-      field("target", $._expr0),
-      field("operator", choice("=", "-=", "+=")),
-      field("value", $.expr)
-    )),
+    assign_expr: ($) =>
+      prec.right(seq(field("target", $._expr0), field("operator", choice("=", "-=", "+=")), field("value", $.expr))),
 
     expr: ($) => choice($.conditional_expr, $.assign_expr, $._expr0),
 
@@ -557,14 +529,9 @@ module.exports = grammar({
     // expr2 → expr2 == expr3
     //       → expr2 != expr3
     //       → expr3
-    comparison_expr: ($) => seq(field("left", $._expr2), field("operator", choice($.equals, $.not_equals)), field("right", $._expr3)),
-    _expr2: ($) =>
-      prec.left(
-        choice(
-          $.comparison_expr,
-          $._expr3,
-        ),
-      ),
+    comparison_expr: ($) =>
+      seq(field("left", $._expr2), field("operator", choice($.equals, $.not_equals)), field("right", $._expr3)),
+    _expr2: ($) => prec.left(choice($.comparison_expr, $._expr3)),
 
     // Expression3 (expr3)
     //
@@ -573,14 +540,13 @@ module.exports = grammar({
     //       → expr4 >= expr4
     //       → expr4 > expr4
     //       → expr4
-    rel_comparison_expr: ($) => seq(field("left", $._expr3), field("operator", choice($.less_than, $.less_than_or_equal, $.greater_than_or_equal, $.greater_than)), field("right", $._expr4)),
-    _expr3: ($) =>
-      prec.left(
-        choice(
-          $.rel_comparison_expr,
-          $._expr4,
-        ),
+    rel_comparison_expr: ($) =>
+      seq(
+        field("left", $._expr3),
+        field("operator", choice($.less_than, $.less_than_or_equal, $.greater_than_or_equal, $.greater_than)),
+        field("right", $._expr4),
       ),
+    _expr3: ($) => prec.left(choice($.rel_comparison_expr, $._expr4)),
 
     // Expression4 (expr4)
     //
@@ -595,13 +561,7 @@ module.exports = grammar({
     //       → expr5 - expr6
     //       → expr6
     bin_sum_expr: ($) => seq(field("left", $._expr5), field("operator", choice("+", "-")), field("right", $._expr6)),
-    _expr5: ($) =>
-      prec.left(
-        choice(
-          $.bin_sum_expr,
-          $._expr6,
-        ),
-      ),
+    _expr5: ($) => prec.left(choice($.bin_sum_expr, $._expr6)),
 
     // Expression6 (expr6)
     //
@@ -625,15 +585,16 @@ module.exports = grammar({
     //       → expr8 . id ( expr , … , expr )
     //       → term
     index_access_expr: ($) => prec.left(seq(field("base", $._expr8), "[", field("index", $.expr), "]")),
-    member_access_expr: ($) => prec.left(seq(field("base", $._expr8), ".", field("member", $.id), optional(field("arguments", seq("(", commaSep(field("expr", $.expr)), ")"))))),
-    _expr8: ($) =>
+    member_access_expr: ($) =>
       prec.left(
-        choice(
-          $.index_access_expr,
-          $.member_access_expr,
-          $.term,
+        seq(
+          field("base", $._expr8),
+          ".",
+          field("member", $.id),
+          optional(field("arguments", seq("(", commaSep(field("expr", $.expr)), ")"))),
         ),
       ),
+    _expr8: ($) => prec.left(choice($.index_access_expr, $.member_access_expr, $.term)),
 
     // Term (term)
     //
@@ -669,7 +630,17 @@ module.exports = grammar({
 
     default_term: ($) => seq("default", "<", field("type", $.type), ">"),
     map_term: ($) => seq("map", "(", field("fun", $.fun), ",", commaSep1(field("expr", $.expr)), ")"),
-    fold_term: ($) => seq("fold", "(", field("fun", $.fun), ",", field("init_value", $.expr), ",", commaSep1(field("expr", $.expr)), ")"),
+    fold_term: ($) =>
+      seq(
+        "fold",
+        "(",
+        field("fun", $.fun),
+        ",",
+        field("init_value", $.expr),
+        ",",
+        commaSep1(field("expr", $.expr)),
+        ")",
+      ),
     struct_term: ($) => seq(field("tref", $.tref), "{", commaSep($.struct_arg), "}"),
     function_call_term: ($) => seq(field("fun", $.fun), "(", commaSep(field("expr", $.expr)), ")"),
     disclose_term: ($) => seq("disclose", "(", field("expr", $.expr), ")"),
@@ -693,7 +664,8 @@ module.exports = grammar({
     // Slice-term (slice_term)
     //
     // slice_term → slice < tsize > ( expr , expr )
-    slice_term: ($) => seq("slice", "<", field("size", $.tsize), ">", "(", field("value", $.expr), ",", field("index", $.expr), ")"),
+    slice_term: ($) =>
+      seq("slice", "<", field("size", $.tsize), ">", "(", field("value", $.expr), ",", field("index", $.expr), ")"),
 
     // Assert-term (assert_term)
     //
@@ -707,14 +679,7 @@ module.exports = grammar({
     //     → nat
     //     → str
     //     → pad ( nat , str )
-    lit: ($) =>
-      choice(
-        "true",
-        "false",
-        $.nat,
-        $.str,
-        $.pad,
-      ),
+    lit: ($) => choice("true", "false", $.nat, $.str, $.pad),
 
     pad: ($) => seq("pad", "(", field("nat", $.nat), ",", field("str", $.str), ")"),
 
@@ -723,12 +688,7 @@ module.exports = grammar({
     // struct-arg → expr
     //            → id : expr
     //            → ... expr
-    struct_arg: ($) =>
-      choice(
-        $.expr,
-        $.struct_named_field_initializer,
-        $.struct_update_field
-      ),
+    struct_arg: ($) => choice($.expr, $.struct_named_field_initializer, $.struct_update_field),
 
     struct_named_field_initializer: ($) => seq(field("id", $.id), ":", field("expr", $.expr)),
     struct_update_field: ($) => seq("...", field("expr", $.expr)),
